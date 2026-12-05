@@ -1,3 +1,17 @@
+## 2.0.0pre 2026-12-28 <code at nfrastack dot com>
+
+   ### Added
+      - NFX
+      - Mautrix Meta 0.202612.0
+      - Mautrix Signal 0.202612.0
+      - Patch Signal to support dm.gallery.filament
+      - Mautrix Whatsapp 0.202612.0
+      - Mautrix Slack 0.202612.0
+      - Mautrix Imessage 300b16d0e
+      - Mautrix Discord 0.7.8
+      - Mautrix Telegram 0.202612.0
+      - Hookshot 7.7.0
+
 ## 1.0.0pre 2025-10-18 <code at nfrastack dot com>
 
    ### Added

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[service]
+manifest_version = 1
+command = /usr/local/bin/mautrix-whatsapp
+args = -c ${WHATSAPP_CONFIG_PATH%}/${WHATSAPP_CONFIG_FILE}
+user = matrix
+name = whatsapp
+version_from = buildlog:Mautrix WhatsApp
+
+[restart]
+restarts = 0
+forever = true
+fatal-exits =
+on-fatal-message = whatsapp bridge stopped unexpectedly - check the config and container logs
+
+[log]
+type = ${WHATSAPP_LOG_TYPE}
+path = ${WHATSAPP_LOG_PATH%/}/${WHATSAPP_LOG_FILE}
+prefix = [whatsapp]
+owner = matrix:matrix
+rotate = true
+prefix_file = ""
+timestamp_file = ""

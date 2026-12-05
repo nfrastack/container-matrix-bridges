@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[service]
+manifest_version = 1
+command = /usr/local/bin/mautrix-instagram
+args = -c ${INSTAGRAM_CONFIG_PATH%}/${INSTAGRAM_CONFIG_FILE}
+user = matrix
+name = instagram
+version_from = buildlog:Mautrix Meta
+
+[restart]
+restarts = 0
+forever = true
+fatal-exits =
+on-fatal-message = instagram bridge stopped unexpectedly - check the config and container logs
+
+[log]
+type = ${INSTAGRAM_LOG_TYPE}
+path = ${INSTAGRAM_LOG_PATH%/}/${INSTAGRAM_LOG_FILE}
+prefix = [instagram]
+owner = matrix:matrix
+rotate = true
+prefix_file = ""
+timestamp_file = ""

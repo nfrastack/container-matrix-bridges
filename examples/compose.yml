@@ -40,23 +40,35 @@ services:
       - FACEBOOK_PERMISSIONS_USER=example.com
       - FACEBOOK_LOG_TYPE=FILE
 
+    depends_on:
+      matrix-bridges-db:
+        condition: service_healthy
   matrix-bridges-db:
-    image: docker.io/tiredofit/postgres:17
+    image: docker.io/nfrastack/postgres:18
     container_name: matrix-bridges-db
     volumes:
-      - ./db/facebook:/var/lib/postgresql
+      - ./db/facebook:/data
     environment:
       - TIMEZONE=America/Vancouver
       - CONTAINER_ENABLE_MONITORING=FALSE
       - ZABBIX_AGENT_TYPE=classic
 
-      - POSTGRES_DB=facebook
-      - POSTGRES_USER=facebook
-      - POSTGRES_PASSWORD=password
-      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+      - DB_NAME=facebook
+      - DB_USER=facebook
+      - SUPERUSER_PASS=password
+      - DB_PASS=password
+      - INITDB_ENCODING=UTF-8
+      - INITDB_LC_COLLATE=C
+      - INITDB_LC_CTYPE=C
     networks:
       - services
     restart: always
+    healthcheck:
+      test: ["CMD", "nfx", "wait", "--timeout", "5s", "pgsql", "127.0.0.1", "5432"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   matrix-bridges-db-backup:
     image: docker.io/nfrastack/db-backup
@@ -78,6 +90,9 @@ services:
       - DB_DUMP_FREQ=1440
       - DB_DUMP_BEGIN=0000
       - DB_CLEANUP_TIME=8640
+    depends_on:
+      matrix-bridges-db:
+        condition: service_healthy
     networks:
       - services
     restart: always

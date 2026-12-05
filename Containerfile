@@ -6,6 +6,7 @@ ARG \
     BASE_IMAGE
 
 FROM ${BASE_IMAGE}
+
 LABEL \
         org.opencontainers.image.title="Matrix Bridges" \
         org.opencontainers.image.description="Containerized bridges to interconnect services via Matrix" \
@@ -17,34 +18,38 @@ LABEL \
         org.opencontainers.image.licenses="MIT"
 
 ARG \
-      DISCORD_VERSION="v0.7.7" \
-      HOOKSHOT_VERSION="7.5.0" \
-      IMESSAGE_VERSION="7a7312c59b0dd56c54f14ebfd047fcb7c32b6ea6" \
-      META_VERSION="v0.2610.0" \
-      SIGNAL_VERSION="v0.2611.0" \
-      SLACK_VERSION="v0.2611.0" \
-      TELEGRAM_VERSION="v0.2611.0" \
-      WHATSAPP_VERSION="v0.2611.0" \
+      DISCORD_VERSION="v0.7.8" \
+      HOOKSHOT_VERSION="7.7.0" \
+      META_VERSION="v0.2612.0" \
+      SIGNAL_VERSION="v0.2612.0" \
+      SLACK_VERSION="v0.2612.0" \
+      TELEGRAM_VERSION="v0.2612.0" \
+      WHATSAPP_VERSION="v0.2612.0" \
       DISCORD_REPO_URL="https://github.com/mautrix/discord" \
       HOOKSHOT_REPO_URL="https://github.com/matrix-org/matrix-hookshot" \
-      IMESSAGE_REPO_URL="https://github.com/mautrix/imessage" \
       META_REPO_URL="https://github.com/mautrix/meta" \
       SIGNAL_REPO_URL="https://github.com/mautrix/signal" \
       SLACK_REPO_URL="https://github.com/mautrix/slack" \
       TELEGRAM_REPO_URL="https://github.com/mautrix/telegram" \
-      WHATSAPP_REPO_URL="https://github.com/mautrix/whatsapp"
+      WHATSAPP_REPO_URL="https://github.com/mautrix/whatsapp" \
+      GOLANG_VERSION \
+      GIT_SHA
 
-COPY CHANGELOG.md /usr/src/container/CHANGELOG.md
-COPY LICENSE /usr/src/container/LICENSE
-COPY README.md /usr/src/container/README.md
+COPY CHANGELOG.md LICENSE README.md build-rules /usr/src/container/
+COPY patches /usr/src/container/patches/
 
 ENV \
     FFMPEG_BINARY=/usr/bin/ffmpeg \
-    CONTAINER_ENABLE_SCHEDULING=TRUE \
     IMAGE_NAME="nfrastack/matrix-bridges" \
-    IMAGE_REPO_URL="https://github.com/nfrastack/conmtainer-matrix-bridges/"
+    IMAGE_REPO_URL="https://github.com/nfrastack/container-matrix-bridges/"
 
 RUN echo "" && \
+    set -a && \
+    eval "$(nfx info)" && \
+    BUILD_ENV=" \
+                CONTAINER_ENABLE_SCHEDULING=TRUE \
+                CONTAINER_ENABLE_LOGROTATE=TRUE \
+              " && \
     MATRIXBRIDGES_BUILD_DEPS_ALPINE=" \
                                         build-base \
                                         git \
@@ -61,23 +66,23 @@ RUN echo "" && \
                                 ffmpeg \
                             " && \
     HOOKSHOT_BUILD_DEPS_ALPINE=" \
-                                    #cargo \
-                                    nodejs \
+                                    bash \
+                                    cargo \
+                                    cmake \
+                                    curl \
+                                    g++ \
+                                    linux-headers \
+                                    make \
                                     openssl-dev \
-                                    #rust \
-                                    yarn \
+                                    pkgconf \
+                                    python3 \
+                                    rust \
+                                    xz \
                                " && \
     HOOKSHOT_RUN_DEPS_ALPINE="  \
-                                nodejs \
-                                yarn \
+                                libstdc++ \
+                                openssl \
                              "  && \
-    IMESSAGE_BUILD_DEPS_ALPINE="    \
-                                    olm-dev \
-                               " && \
-    IMESSAGE_RUN_DEPS_ALPINE="  \
-                                olm \
-                                ffmpeg \
-                             " && \
     META_BUILD_DEPS_ALPINE=" \
                                olm-dev \
                             " && \
@@ -86,7 +91,6 @@ RUN echo "" && \
                             ffmpeg \
                          "  && \
     SIGNAL_BUILD_DEPS_ALPINE=" \
-                                #cargo \
                                 clang-dev \
                                 cmake \
                                 g++ \
@@ -125,93 +129,78 @@ RUN echo "" && \
                                 ffmpeg \
                              " && \
     \
-    source /container/base/functions/container/build && \
-    container_build_log image && \
-    create_user matrix 8008 matrix 8008 /home/matrix && \
+    nfx build log image && \
+    nfx user add --uid 8008 --gid 8008 --group matrix --home /home/matrix --shell /sbin/nologin matrix && \
     mkdir -p /home/matrix && \
     chown matrix:matrix /home/matrix && \
     chown 700 /home/matrix && \
     mkdir -p /container/data/matrix-bridges && \
     \
-    package update && \
-    package upgrade && \
-    package install \
+    nfx package update && \
+    nfx package upgrade && \
+    nfx package install \
                     MATRIXBRIDGES_BUILD_DEPS \
                     MATRIXBRIDGES_RUN_DEPS \
                     && \
-    package build go buildtime && \
-    package build yq && \
-    #
-    #package install \
-    #                DISCORD_BUILD_DEPS \
-    #                DISCORD_RUN_DEPS \
-    #                && \
-    #cd /usr/src && \
-    #clone_git_repo "${DISCORD_REPO_URL}" "${DISCORD_VERSION}" && \
-    #go build -o /usr/local/bin/mautrix-discord && \
-    #mkdir -p /container/data/matrix-bridges/discord && \
-    #/usr/local/bin/mautrix-discord -c /container/data/matrix-bridges/discord/config.yaml.example -e && \
-    #container_build_log add "Mautrix Discord" "${DISCORD_VERSION}" "${DISCORD_REPO_URL}" && \
-    #\
-    #
-    #package install \
-    #                HOOKSHOT_BUILD_DEPS \
-    #                HOOKSHOT_RUN_DEPS \
-    #                && \
-    #cd /usr/src && \
-    #clone_git_repo "${HOOKSHOT_REPO_URL}" "${HOOKSHOT_VERSION}" /usr/src/hookshot && \
-    #yarn \
-    #    --ignore-scripts \
-    #    --pure-lockfile \
-    #    --network-timeout 600000 \
-    #    && \
-    #node node_modules/esbuild/install.js && \
-    #yarn build && \
-    #mkdir -p /opt/hookshot && \
-    #cp -R package.json /opt/hookshot && \
-    #cp -R yarn.lock /opt/hookshot && \
-    #cp -R lib /opt/hookshot && \
-    #cp -R public /opt/hookshot && \
-    #container_build_log add "Matrix Hookshot" "${HOOKSHOT_VERSION}" "${HOOKSHOT_REPO_URL}" && \
-    #\
-    #
-    #package install \
-    #                META_BUILD_DEPS \
-    #                META_RUN_DEPS \
-    #                && \
-    #cd /usr/src && \
-    #clone_git_repo "${META_REPO_URL}" "${META_VERSION}" /usr/src/meta && \
-    #export MAUTRIX_VERSION=$(cat go.mod | grep 'maunium.net/go/mautrix ' | awk '{ print $2 }') && \
-    #export GO_LDFLAGS="-s -w -X main.Tag=$(git describe --exact-match --tags 2>/dev/null) -X main.Commit=$(git rev-parse HEAD) -X 'main.BuildTime=`date '+%b %_d %Y, %H:%M:%S'`' -X 'maunium.net/go/mautrix.GoModVersion=$MAUTRIX_VERSION'" && \
-    #go build -o /usr/local/bin/mautrix-meta -ldflags "$GO_LDFLAGS" ./cmd/mautrix-meta "$@" && \
-    #mkdir -p /container/data/matrix-bridges/meta && \
-    #container_build_log add "Mautrix Meta" "${META_VERSION}" "${META_REPO_URL}" && \
-    #
-    #package install \
-    #                IMESASGE_BUILD_DEPS \
-    #                IMESASGE_RUN_DEPS \
-    #                && \
-    #cd /usr/src && \
-    #clone_git_repo "${IMESSAGE_REPO_URL}" "${IMESSAGE_VERSION}" /usr/src/imessage && \
-    #go build -o /usr/local/bin/mautrix-imessage && \
-    #mkdir -p /container/data/matrix-bridges/imessage && \
-    #/usr/local/bin/mautrix-imessage -c /container/data/matrix-bridges/imessage/config.yaml.example -e && \
-    #container_build_log add "Mautrix IMessage" "${IMESSAGE_VERSION}" "${IMESSAGE_REPO_URL}" && \
-    #\
-    package install \
+    nfx package build go ${GOLANG_VERSION} buildtime && \
+    nfx package install \
+                    HOOKSHOT_BUILD_DEPS \
+                    HOOKSHOT_RUN_DEPS \
+                    && \
+    nfx package build node nodepkg && \
+    nfx package build pnpm && \
+    cd /usr/src && \
+    nfx build repo clone "${HOOKSHOT_REPO_URL}" "${HOOKSHOT_VERSION}" /usr/src/hookshot && \
+    cd /usr/src/hookshot && \
+    pnpm install --frozen-lockfile && \
+    CARGO_NET_GIT_FETCH_WITH_CLI=true pnpm run build && \
+    mkdir -p /opt/hookshot/bin/matrix-hookshot && \
+    cp package.json pnpm-lock.yaml pnpm-workspace.yaml /opt/hookshot/bin/matrix-hookshot/ && \
+    cd /opt/hookshot/bin/matrix-hookshot && \
+    NODE_ENV=production pnpm install --frozen-lockfile && \
+    cp -R /usr/src/hookshot/lib/. . && \
+    cp -R /usr/src/hookshot/public public && \
+    cp -R /usr/src/hookshot/assets assets && \
+    chmod -R a+rX /opt/hookshot && \
+    nfx build log add "Matrix Hookshot" "${HOOKSHOT_VERSION}" "${HOOKSHOT_REPO_URL}" && \
+    nfx package install \
+                    DISCORD_BUILD_DEPS \
+                    DISCORD_RUN_DEPS \
+                    && \
+    cd /usr/src && \
+    nfx build repo clone "${DISCORD_REPO_URL}" "${DISCORD_VERSION}" /usr/src/discord && \
+    cd /usr/src/discord && \
+    go build -o /usr/local/bin/mautrix-discord . && \
+    mkdir -p /container/data/matrix-bridges/discord && \
+    cp /usr/src/discord/example-config.yaml /container/data/matrix-bridges/discord/config.yaml.example && \
+    chmod -R a+rX /container/data/matrix-bridges/discord && \
+    nfx build log add "Mautrix Discord" "${DISCORD_VERSION}" "${DISCORD_REPO_URL}" && \
+    \
+    nfx package install \
+                    META_BUILD_DEPS \
+                    META_RUN_DEPS \
+                    && \
+    cd /usr/src && \
+    nfx build repo clone "${META_REPO_URL}" "${META_VERSION}" /usr/src/meta && \
+    cd /usr/src/meta && \
+    go build -o /usr/local/bin/mautrix-meta ./cmd/mautrix-meta && \
+    go build -o /usr/local/bin/mautrix-instagram ./cmd/mautrix-instagram && \
+    mkdir -p /container/data/matrix-bridges/facebook /container/data/matrix-bridges/instagram && \
+    /usr/local/bin/mautrix-meta -c /container/data/matrix-bridges/facebook/config.yaml.example -e && \
+    /usr/local/bin/mautrix-instagram -c /container/data/matrix-bridges/instagram/config.yaml.example -e && \
+    chmod -R a+rX /container/data/matrix-bridges/facebook /container/data/matrix-bridges/instagram && \
+    nfx build log add "Mautrix Meta" "${META_VERSION}" "${META_REPO_URL}" && \
+    \
+    nfx package install \
                     SIGNAL_BUILD_DEPS \
                     SIGNAL_RUN_DEPS \
                     && \
-    package build rust "${RUST_VERSION}" buildtime && \
-    if ! command -v cargo >/dev/null 2>&1; then \
-         echo "package build rust unavailable on base image, installing via rustup fallback..." && \
-         curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "${RUST_VERSION:-stable}" && \
-         . /root/.cargo/env; \
-    fi && \
-    export PATH="/root/.cargo/bin:${PATH}" && \                    
+    nfx package build rust "${RUST_VERSION}" buildtime && \
+    export PATH="/root/.cargo/bin:${PATH}" && \
     cd /usr/src && \
-    clone_git_repo "${SIGNAL_REPO_URL}" "${SIGNAL_VERSION}" /usr/src/signal && \
-    cd pkg/libsignalgo/libsignal && \
+    nfx build repo clone "${SIGNAL_REPO_URL}" "${SIGNAL_VERSION}" /usr/src/signal && \
+    git -C /usr/src/signal apply /usr/src/container/patches/mautrix-signal-gallery.patch && \
+    cd /usr/src/signal/pkg/libsignalgo/libsignal && \
     RUSTFLAGS="-Ctarget-feature=-crt-static" \
     RUSTC_WRAPPER="" \
     cargo build \
@@ -225,64 +214,62 @@ RUN echo "" && \
     go build -o /usr/local/bin/mautrix-signal ./cmd/mautrix-signal && \
     mkdir -p /container/data/matrix-bridges/signal && \
     /usr/local/bin/mautrix-signal -c /container/data/matrix-bridges/signal/config.yaml.example -e && \
-    container_build_log add "Mautrix Signal" "${SIGNAL_VERSION}" "${SIGNAL_REPO_URL}" && \
-    #
-    #package install \
-    #                SLACK_BUILD_DEPS \
-    #                SLACK_RUN_DEPS \
-    #                && \
-    #cd /usr/src && \
-    #clone_git_repo "${SLACK_REPO_URL}" "${SLACK_VERSION}" /usr/src/slack && \
-    #MAUTRIX_VERSION=$(cat go.mod | grep 'maunium.net/go/mautrix ' | awk '{ print $2 }' | head -n1) && \
-    #GO_LDFLAGS="-s -w -X main.Tag=$(git describe --exact-match --tags 2>/dev/null) -X main.Commit=$(git rev-parse HEAD) -X 'main.BuildTime=`date -Iseconds`' -X 'maunium.net/go/mautrix.GoModVersion=$MAUTRIX_VERSION'" && \
-    #go build -ldflags="$GO_LDFLAGS" -o /usr/local/bin/mautrix-slack ./cmd/mautrix-slack "$@" && \
-    #mkdir -p /container/data/matrix-bridges/slack && \
-    #/usr/local/bin/mautrix-slack -c /container/data/matrix-bridges/slack/config.yaml.example -e && \
-    #container_build_log add "Mautrix Slack" "${SLACK_VERSION}" "${SLACK_REPO_URL}" && \
-    #
-    #package install \
-    #                TELEGRAM_BUILD_DEPS \
-    #                TELEGRAM_RUN_DEPS \
-    #                && \
-    #clone_git_repo "${TELEGRAM_REPO_URL}" "${TELEGRAM_VERSION}" /usr/src/telegram && \
-    #pip3 install \
-    #            --break-system-packages \
-    #            --upgrade \
-    #            --no-cache-dir \
-    #            -r requirements.txt \
-    #            -r optional-requirements.txt \
-    #            .[all] \
-    #            && \
-    #mkdir -p /container/data/matrix-bridges/telegram && \
-    #cp -R mautrix_telegram/example-config.yaml /container/data/matrix-bridges/telegram/example.config.yaml && \
-    #container_build_log add "Mautrix Telegram" "${TELEGRAM_VERSION}" "${TELEGRAM_REPO_URL}" && \
-    #\
-    #
-    package install \
+    chmod -R a+rX /container/data/matrix-bridges/signal && \
+    nfx build log add "Mautrix Signal" "${SIGNAL_VERSION}" "${SIGNAL_REPO_URL}" && \
+    \
+    nfx package install \
+                    SLACK_BUILD_DEPS \
+                    SLACK_RUN_DEPS \
+                && \
+    cd /usr/src && \
+    nfx build repo clone "${SLACK_REPO_URL}" "${SLACK_VERSION}" /usr/src/slack && \
+    cd /usr/src/slack && \
+    go build -o /usr/local/bin/mautrix-slack ./cmd/mautrix-slack && \
+    mkdir -p /container/data/matrix-bridges/slack && \
+    /usr/local/bin/mautrix-slack -c /container/data/matrix-bridges/slack/config.yaml.example -e && \
+    chmod -R a+rX /container/data/matrix-bridges/slack && \
+    nfx build log add "Mautrix Slack" "${SLACK_VERSION}" "${SLACK_REPO_URL}" && \
+    nfx package install \
+                       TELEGRAM_BUILD_DEPS \
+                       TELEGRAM_RUN_DEPS \
+                    && \
+    cd /usr/src && \
+    nfx build repo clone "${TELEGRAM_REPO_URL}" "${TELEGRAM_VERSION}" /usr/src/telegram && \
+    cd /usr/src/telegram && \
+    go build -o /usr/local/bin/mautrix-telegram ./cmd/mautrix-telegram && \
+    mkdir -p /container/data/matrix-bridges/telegram && \
+    /usr/local/bin/mautrix-telegram -c /container/data/matrix-bridges/telegram/config.yaml.example -e && \
+    chmod -R a+rX /container/data/matrix-bridges/telegram && \
+    nfx build log add "Mautrix Telegram" "${TELEGRAM_VERSION}" "${TELEGRAM_REPO_URL}" && \
+    \
+    nfx package install \
                     WHATSAPP_BUILD_DEPS \
                     WHATSAPP_RUN_DEPS \
                     && \
     cd /usr/src && \
-    clone_git_repo "${WHATSAPP_REPO_URL}" "${WHATSAPP_VERSION}" /usr/src/whatsapp && \
+    nfx build repo clone "${WHATSAPP_REPO_URL}" "${WHATSAPP_VERSION}" /usr/src/whatsapp && \
+    cd /usr/src/whatsapp && \
     MAUTRIX_VERSION=$(cat go.mod | grep 'maunium.net/go/mautrix ' | awk '{ print $2 }') && \
     GO_LDFLAGS="-s -w -X main.Tag=$(git describe --exact-match --tags 2>/dev/null) -X main.Commit=$(git rev-parse HEAD) -X 'main.BuildTime=`date -Iseconds`' -X 'maunium.net/go/mautrix.GoModVersion=$MAUTRIX_VERSION'" && \
     go build -ldflags="$GO_LDFLAGS" -o /usr/local/bin/mautrix-whatsapp ./cmd/mautrix-whatsapp && \
     mkdir -p /container/data/matrix-bridges/whatsapp && \
     /usr/local/bin/mautrix-whatsapp -c /container/data/matrix-bridges/whatsapp/config.yaml.example -e && \
-    container_build_log add "Mautrix WhatsApp" "${WHATSAPP_VERSION}" "${WHATSAPP_REPO_URL}" && \
+    chmod -R a+rX /container/data/matrix-bridges/whatsapp && \
+    nfx build log add "Mautrix WhatsApp" "${WHATSAPP_VERSION}" "${WHATSAPP_REPO_URL}" && \
+    \
     chown matrix:matrix /container/data/matrix-bridges/ && \
-    package remove  \
+    nfx package remove  \
                     MATRIXBRIDGES_BUILD_DEPS \
-                    #DISCORD_BUILD_DEPS \
-                    #HOOKSHOT_BUILD_DEPS \
-                    #IMESSAGE_BUILD_DEPS \
-                    #META_BUILD_DEPS \
+                    DISCORD_BUILD_DEPS \
+                    HOOKSHOT_BUILD_DEPS \
+                    META_BUILD_DEPS \
                     SIGNAL_BUILD_DEPS \
-                    #SLACK_BUILD_DEPS \
-                    #TELEGRAM_BUILD_DEPS \
+                    SLACK_BUILD_DEPS \
+                    TELEGRAM_BUILD_DEPS \
                     WHATSAPP_BUILD_DEPS \
                     && \
-    package cleanup && \
+    nfx package cleanup && \
+    nfx build sbom snapshot && \
     rm -rf \
                 /root/.cache \
                 /root/.cargo \
@@ -295,3 +282,4 @@ RUN echo "" && \
                 /usr/src/*
 
 COPY rootfs /
+

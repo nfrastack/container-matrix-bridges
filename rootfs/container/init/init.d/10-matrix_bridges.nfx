@@ -1,0 +1,3509 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[init]
+name = 10-matrix_bridges
+manifest_version = 1
+run = sequential
+
+[step.bootstrap-dirs]
+op = create_folder
+path = ${CONFIG_PATH},${DATA_PATH},${LOG_PATH},${REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[step.mode-all]
+[if:MODE=all]
+op = env
+set = ENABLE_DISCORD=TRUE
+set = ENABLE_FACEBOOK=TRUE
+set = ENABLE_FEEDS=TRUE
+set = ENABLE_FIGMA=TRUE
+set = ENABLE_GITHUB=TRUE
+set = ENABLE_GITLAB=TRUE
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_INSTAGRAM=TRUE
+set = ENABLE_JIRA=TRUE
+set = ENABLE_SIGNAL=TRUE
+set = ENABLE_SLACK=TRUE
+set = ENABLE_TELEGRAM=TRUE
+set = ENABLE_WEBHOOKS=TRUE
+set = ENABLE_WHATSAPP=TRUE
+
+[step.mode-discord]
+[if:MODE=*discord*]
+op = env
+set = ENABLE_DISCORD=TRUE
+
+[step.mode-facebook]
+[if:MODE=*facebook*]
+op = env
+set = ENABLE_FACEBOOK=TRUE
+
+[step.mode-instagram]
+[if:MODE=*instagram*]
+op = env
+set = ENABLE_INSTAGRAM=TRUE
+
+[step.mode-signal]
+[if:MODE=*signal*]
+op = env
+set = ENABLE_SIGNAL=TRUE
+
+[step.mode-slack]
+[if:MODE=*slack*]
+op = env
+set = ENABLE_SLACK=TRUE
+
+[step.mode-telegram]
+[if:MODE=*telegram*]
+op = env
+set = ENABLE_TELEGRAM=TRUE
+
+[step.mode-whatsapp]
+[if:MODE=*whatsapp*]
+op = env
+set = ENABLE_WHATSAPP=TRUE
+
+[step.mode-hookshot]
+[if:MODE=*hookshot*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+
+[step.mode-feeds]
+[if:MODE=*feeds*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_FEEDS=TRUE
+
+[step.mode-rss]
+[if:MODE=*rss*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_FEEDS=TRUE
+
+[step.mode-atom]
+[if:MODE=*atom*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_FEEDS=TRUE
+
+[step.mode-figma]
+[if:MODE=*figma*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_FEEDS=TRUE
+
+[step.mode-github]
+[if:MODE=*github*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_GITHUB=TRUE
+
+[step.mode-gitlab]
+[if:MODE=*gitlab*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_GITLAB=TRUE
+
+[step.mode-jira]
+[if:MODE=*jira*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_JIRA=TRUE
+
+[step.mode-webhooks]
+[if:MODE=*webhooks*]
+op = env
+set = ENABLE_HOOKSHOT=TRUE
+set = ENABLE_WEBHOOKS=TRUE
+
+[step.mode-googlechat]
+[if:MODE=*google*]
+op = env
+set = ENABLE_GOOGLECHAT=TRUE
+
+# ---------------- whatsapp ----------------
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-dirs]
+op = create_folder
+path = ${WHATSAPP_CONFIG_PATH},${WHATSAPP_LOG_PATH},${WHATSAPP_REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.wa-require-db]
+op = require
+var = WHATSAPP_DB_HOST
+message = WHATSAPP_DB_HOST is required for postgres
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.wa-require-db-name]
+op = require
+var = WHATSAPP_DB_NAME
+message = WHATSAPP_DB_NAME is required for postgres
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.wa-require-db-user]
+op = require
+var = WHATSAPP_DB_USER
+message = WHATSAPP_DB_USER is required for postgres
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.wa-require-db-pass]
+op = require
+var = WHATSAPP_DB_PASS
+message = WHATSAPP_DB_PASS is required for postgres
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.wa-db-wait]
+op = wait
+type = pgsql
+host = ${WHATSAPP_DB_HOST}
+port = ${WHATSAPP_DB_PORT:-5432}
+timeout = 120s
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.wa-db-env]
+op = env
+set = WHATSAPP_DB_TYPE=postgres
+set = WHATSAPP_DB_STRING=${WHATSAPP_DB_STRING:-postgres://${WHATSAPP_DB_USER}:${WHATSAPP_DB_PASS}@${WHATSAPP_DB_HOST}:${WHATSAPP_DB_PORT}/${WHATSAPP_DB_NAME}?sslmode=${WHATSAPP_DB_SSL_MODE}}
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.wa-db-sqlite]
+op = env
+set = WHATSAPP_DB_TYPE=sqlite-fk-wal
+set = WHATSAPP_DB_STRING=${WHATSAPP_DB_STRING:-sqlite:${WHATSAPP_DB_SQLITE_PATH%/}/${WHATSAPP_DB_SQLITE_FILE}?_txlock=immediate}
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.wa-sqlite-dir]
+op = create_folder
+path = ${WHATSAPP_DB_SQLITE_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:file:${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.wa-seed-config]
+op = exec
+command = cp -R /container/data/matrix-bridges/whatsapp/config.yaml.example ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[step.wa-homeserver-address]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = homeserver.address
+value = ${WHATSAPP_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[step.wa-homeserver-domain]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = homeserver.domain
+value = ${WHATSAPP_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[step.wa-homeserver-software]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = homeserver.software
+value = ${WHATSAPP_HOMESERVER_SOFTWARE}
+on-fail = exit
+
+[step.wa-homeserver-status]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = homeserver.status_endpoint
+value = ${WHATSAPP_HOMESERVER_STATUS_ENDPOINT}
+on-fail = exit
+
+[step.wa-homeserver-checkpoint]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = homeserver.message_send_checkpoint_endpoint
+value = ${WHATSAPP_HOMESERVER_MESSAGE_SEND_CHECKPOINT_ENDPOINT}
+on-fail = exit
+
+[step.wa-homeserver-async]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = homeserver.async_media
+value = ${WHATSAPP_HOMESERVER_ENABLE_ASYNC_UPLOADS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-database]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = database.type
+value = ${WHATSAPP_DB_TYPE}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-database-1]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = database.uri
+value = ${WHATSAPP_DB_STRING}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-database-2]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = database.max_open_conns
+value = ${WHATSAPP_DB_CONNECTIONS_MAX_OPEN}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-database-3]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = database.max_idle_conns
+value = ${WHATSAPP_DB_CONNECTIONS_MAX_IDLE}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-database-4]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = database.max_conn_idle_time
+value = ${WHATSAPP_DB_CONNECTIONS_MAX_IDLE_LIFETIME}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-database-5]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = database.max_conn_lifetime
+value = ${WHATSAPP_DB_CONNECTIONS_MAX_LIFETIME}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.address
+value = ${WHATSAPP_APPSERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-1]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.hostname
+value = ${WHATSAPP_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-2]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.port
+value = ${WHATSAPP_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-3]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.id
+value = ${WHATSAPP_APPSERVICE_ID}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-4]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.bot.username
+value = ${WHATSAPP_BOT_USERNAME}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-5]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.bot.displayname
+value = ${WHATSAPP_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-6]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.bot.avatar
+value = ${WHATSAPP_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-7]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.ephemeral_events
+value = ${WHATSAPP_ENABLE_EPHEMERAL_EVENTS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-appservice-8]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.async_transactions
+value = ${WHATSAPP_ENABLE_ASYNC_TRANSACTIONS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-tokens-regfile]
+op = env
+set = WA_REG=${WHATSAPP_REGISTRATION_PATH}/${WHATSAPP_REGISTRATION_FILE}
+
+[step.wa-tokens-as-explicit]
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_AS_TOKEN!=]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.as_token
+value = ${WHATSAPP_AS_TOKEN}
+on-fail = exit
+
+[step.wa-tokens-hs-explicit]
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_HS_TOKEN!=]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = appservice.hs_token
+value = ${WHATSAPP_HS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-metrics-listen]
+op = env
+set = WHATSAPP_METRICS_LISTEN=${WHATSAPP_METRICS_LISTEN_IP}:${WHATSAPP_METRICS_LISTEN_PORT}
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-metrics]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = metrics.enabled
+value = ${WHATSAPP_ENABLE_METRICS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-metrics-1]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = metrics.listen
+value = ${WHATSAPP_METRICS_LISTEN}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-client]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = segment_key
+value = ${WHATSAPP_SEGMENT_API_KEY}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-client-1]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = whatsapp.os_name
+value = ${WHATSAPP_OS_NAME}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-client-2]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = whatsapp.browser_name
+value = ${WHATSAPP_BROWSER_NAME}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = bridge.command_prefix
+value = ${WHATSAPP_COMMAND_PREFIX}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge-1]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = bridge.personal_filtering_spaces
+value = ${WHATSAPP_PERSONAL_FILTERING_SPACES}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge-2]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = matrix.delivery_receipts
+value = ${WHATSAPP_ENABLE_DELIVERY_RECEIPTS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge-3]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = matrix.federate_rooms
+value = ${WHATSAPP_FEDERATE_ROOMS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge-4]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = matrix.message_error_notices
+value = ${WHATSAPP_ENABLE_MESSAGE_ERROR_NOTICES}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge-5]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = matrix.message_status_events
+value = ${WHATSAPP_ENABLE_MESSAGE_STATUS_EVENTS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge-6]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = network.call_start_notices
+value = ${WHATSAPP_ENABLE_CALL_START_NOTICES}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-bridge-7]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = network.identity_change_notices
+value = ${WHATSAPP_ENABLE_IDENTITY_CHANGE_NOTICES}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.allow
+value = ${WHATSAPP_ENCRYPTION_ALLOW}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-1]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.default
+value = ${WHATSAPP_ENCRYPTION_DEFAULT}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-2]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.appservice
+value = ${WHATSAPP_ENCRYPTION_APPSERVICE}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-3]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.require
+value = ${WHATSAPP_ENCRYPTION_REQUIRE}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-4]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.msc4190
+value = ${WHATSAPP_ENCRYPTION_MSC4190}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-5]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.allow_key_sharing
+value = ${WHATSAPP_ENCRYPTION_ALLOW_KEY_SHARING}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-6]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.verification_levels.receive
+value = ${WHATSAPP_ENCRYPTION_VERIFY_LEVELS_RECEIVE}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-7]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.verification_levels.send
+value = ${WHATSAPP_ENCRYPTION_VERIFY_LEVELS_SEND}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-8]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.verification_levels.share
+value = ${WHATSAPP_ENCRYPTION_VERIFY_LEVELS_SHARE}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-9]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.rotation.enable_custom
+value = ${WHATSAPP_ENCRYPTION_ROTATION_ENABLE_CUSTOM}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-10]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.rotation.milliseconds
+value = ${WHATSAPP_ENCRYPTION_ROTATION_MILLISECONDS}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.wa-encryption-11]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = encryption.rotation.messages
+value = ${WHATSAPP_ENCRYPTION_ROTATION_MESSAGES}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-permvals]
+op = env
+set = PERMVAL_RELAY=relay
+set = PERMVAL_ADMIN=admin
+set = PERMVAL_USER=user
+
+[step.wa-perms-init]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml_unset
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = bridge.permissions
+on-fail = exit
+
+[step.wa-perms-relay]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = loop
+from = list:${WHATSAPP_PERMISSIONS_RELAY}
+item = PERMKEY
+
+[step.wa-perms-relay.body.set]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = bridge.permissions.${PERMKEY}
+value = ${PERMVAL_RELAY}
+on-fail = exit
+
+[step.wa-perms-admin]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = loop
+from = list:${WHATSAPP_PERMISSIONS_ADMIN}
+item = PERMKEY
+
+[step.wa-perms-admin.body.set]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = bridge.permissions.${PERMKEY}
+value = ${PERMVAL_ADMIN}
+on-fail = exit
+
+[step.wa-perms-user]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = loop
+from = list:${WHATSAPP_PERMISSIONS_USER}
+item = PERMKEY
+
+[step.wa-perms-user.body.set]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = bridge.permissions.${PERMKEY}
+value = ${PERMVAL_USER}
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+[step.wa-log-norm]
+op = env
+set = LOG_TYPE=${WHATSAPP_LOG_TYPE}
+set = LOG_PATH=${WHATSAPP_LOG_PATH}
+set = LOG_FILE=${WHATSAPP_LOG_FILE}
+
+[step.wa-logging-del]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml_unset
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = logging
+on-fail = warn
+
+[step.wa-logging-stdout]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = logging.writers
+value = [{"type": "stdout", "format": "pretty-colored"}]
+on-fail = exit
+
+[step.wa-logging-level]
+[if:ENABLE_WHATSAPP=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE}
+path = logging.min_level
+value = ${WHATSAPP_LOG_LEVEL}
+
+[if:ENABLE_WHATSAPP=true]
+[if:file:${WHATSAPP_REGISTRATION_PATH}/${WHATSAPP_REGISTRATION_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.wa-register]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-whatsapp -g -c ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE} -r ${WHATSAPP_REGISTRATION_PATH}/${WHATSAPP_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_WHATSAPP=true]
+[if:WHATSAPP_REGENERATE_REGISTRATION=true]
+[if:SETUP_MODE=auto]
+[step.wa-register-refresh]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-whatsapp -g -c ${WHATSAPP_CONFIG_PATH}/${WHATSAPP_CONFIG_FILE} -r ${WHATSAPP_REGISTRATION_PATH}/${WHATSAPP_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+# ---------------- signal ----------------
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-dirs]
+op = create_folder
+path = ${SIGNAL_CONFIG_PATH},${SIGNAL_LOG_PATH},${SIGNAL_REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sig-require-db]
+op = require
+var = SIGNAL_DB_HOST
+message = SIGNAL_DB_HOST is required for postgres
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sig-require-db-name]
+op = require
+var = SIGNAL_DB_NAME
+message = SIGNAL_DB_NAME is required for postgres
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sig-require-db-user]
+op = require
+var = SIGNAL_DB_USER
+message = SIGNAL_DB_USER is required for postgres
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sig-require-db-pass]
+op = require
+var = SIGNAL_DB_PASS
+message = SIGNAL_DB_PASS is required for postgres
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sig-db-wait]
+op = wait
+type = pgsql
+host = ${SIGNAL_DB_HOST}
+port = ${SIGNAL_DB_PORT:-5432}
+timeout = 120s
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sig-db-env]
+op = env
+set = SIGNAL_DB_TYPE=postgres
+set = SIGNAL_DB_STRING=${SIGNAL_DB_STRING:-postgres://${SIGNAL_DB_USER}:${SIGNAL_DB_PASS}@${SIGNAL_DB_HOST}:${SIGNAL_DB_PORT}/${SIGNAL_DB_NAME}?sslmode=${SIGNAL_DB_SSL_MODE,,}}
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.sig-db-sqlite]
+op = env
+set = SIGNAL_DB_TYPE=sqlite-fk-wal
+set = SIGNAL_DB_STRING=${SIGNAL_DB_STRING:-sqlite:${SIGNAL_DB_SQLITE_PATH%/}/${SIGNAL_DB_SQLITE_FILE}}
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.sig-sqlite-dir]
+op = create_folder
+path = ${SIGNAL_DB_SQLITE_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:file:${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.sig-seed-config]
+op = exec
+command = cp -R /container/data/matrix-bridges/signal/config.yaml.example ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-homeserver]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = homeserver.address
+value = ${SIGNAL_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-homeserver-1]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = homeserver.domain
+value = ${SIGNAL_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-homeserver-2]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = homeserver.software
+value = ${SIGNAL_HOMESERVER_SOFTWARE}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-homeserver-3]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = homeserver.status_endpoint
+value = ${SIGNAL_HOMESERVER_STATUS_ENDPOINT}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-homeserver-4]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = homeserver.message_send_checkpoint_endpoint
+value = ${SIGNAL_HOMESERVER_MESSAGE_SEND_CHECKPOINT_ENDPOINT}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-homeserver-5]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = homeserver.async_media
+value = ${SIGNAL_HOMESERVER_ENABLE_ASYNC_UPLOADS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-homeserver-6]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = homeserver.ping_interval_seconds
+value = ${SIGNAL_HOMESERVER_PING_INTERVAL}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-database]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = database.type
+value = ${SIGNAL_DB_TYPE}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-database-1]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = database.uri
+value = ${SIGNAL_DB_STRING}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-database-2]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = database.max_open_conns
+value = ${SIGNAL_DB_MAX_OPEN_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-database-3]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = database.max_idle_conns
+value = ${SIGNAL_DB_MAX_IDLE_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.address
+value = ${SIGNAL_APPSERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice-1]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.hostname
+value = ${SIGNAL_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice-2]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.port
+value = ${SIGNAL_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice-3]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.id
+value = ${SIGNAL_APPSERVICE_ID}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice-4]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.bot.username
+value = ${SIGNAL_BOT_USERNAME}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice-5]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.bot.displayname
+value = ${SIGNAL_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice-6]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.bot.avatar
+value = ${SIGNAL_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-appservice-7]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.ephemeral_events
+value = ${SIGNAL_ENABLE_EPHEMERAL_EVENTS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-tokens-regfile]
+op = env
+set = SIG_REG=${SIGNAL_REGISTRATION_PATH}/${SIGNAL_REGISTRATION_FILE}
+
+[step.sig-tokens-as-explicit]
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_AS_TOKEN!=]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.as_token
+value = ${SIGNAL_AS_TOKEN}
+on-fail = exit
+
+[step.sig-tokens-hs-explicit]
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_HS_TOKEN!=]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.hs_token
+value = ${SIGNAL_HS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-bridge]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.command_prefix
+value = ${SIGNAL_COMMAND_PREFIX}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-bridge-1]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.personal_filtering_spaces
+value = ${SIGNAL_PERSONAL_FILTERING_SPACES}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-bridge-2]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.private_chat_portal_meta
+value = ${SIGNAL_PRIVATE_CHAT_PORTAL_META}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-bridge-3]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.resend_bridge_info
+value = ${SIGNAL_RESEND_BRIDGE_INFO}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.allow
+value = ${SIGNAL_ENCRYPTION_ALLOW}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-1]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.default
+value = ${SIGNAL_ENCRYPTION_DEFAULT}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-2]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.require
+value = ${SIGNAL_ENCRYPTION_REQUIRE}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-3]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.appservice
+value = ${SIGNAL_ENCRYPTION_APPSERVICE}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-4]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.msc4190
+value = ${SIGNAL_ENCRYPTION_MSC4190}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-5]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.allow_key_sharing
+value = ${SIGNAL_ENCRYPTION_ALLOW_KEY_SHARING}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-6]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.verification_levels.receive
+value = ${SIGNAL_ENCRYPTION_VERIFY_LEVELS_RECEIVE}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-7]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.verification_levels.send
+value = ${SIGNAL_ENCRYPTION_VERIFY_LEVELS_SEND}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-8]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.verification_levels.share
+value = ${SIGNAL_ENCRYPTION_VERIFY_LEVELS_SHARE}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-9]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.rotation.enable_custom
+value = ${SIGNAL_ENCRYPTION_ROTATION_ENABLE_CUSTOM}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-10]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.rotation.milliseconds
+value = ${SIGNAL_ENCRYPTION_ROTATION_MILLISECONDS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_CONFIGURE_BRIDGE=true]
+[if:SETUP_MODE=auto]
+[step.sig-encryption-11]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = encryption.rotation.messages
+value = ${SIGNAL_ENCRYPTION_ROTATION_MESSAGES}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-username-template]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = appservice.username_template
+value = signal_{{.}}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = network.displayname_template
+value = {{or .ContactName .Nickname .ProfileName .PhoneNumber "Unknown user"}}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-1]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = network.use_contact_avatars
+value = ${SIGNAL_USE_CONTACT_AVATARS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-2]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = network.use_outdated_profiles
+value = ${SIGNAL_USE_OUTDATED_PROFILES}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-3]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = network.sync_contacts_on_startup
+value = ${SIGNAL_SYNC_CONTACTS_ON_STARTUP}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-4]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = network.number_in_topic
+value = ${SIGNAL_INCLUDE_NUMBER_IN_TOPIC}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-5]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = matrix.bridge_notices
+value = ${SIGNAL_BRIDGE_NOTICES}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-6]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = matrix.delivery_receipts
+value = ${SIGNAL_ENABLE_DELIVERY_RECEIPTS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-7]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = matrix.message_status_events
+value = ${SIGNAL_ENABLE_MESSAGE_STATUS_EVENTS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-8]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = matrix.message_error_notices
+value = ${SIGNAL_ENABLE_MESSAGE_ERROR_NOTICES}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-9]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = matrix.sync_direct_chat_list
+value = ${SIGNAL_SYNC_DIRECT_CHAT_LIST}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-network-10]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = matrix.federate_rooms
+value = ${SIGNAL_FEDERATE_ROOMS}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-permvals]
+op = env
+set = PERMVAL_RELAY=relay
+set = PERMVAL_ADMIN=admin
+set = PERMVAL_USER=user
+
+[step.sig-perms-init]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = yaml_unset
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.permissions
+on-fail = exit
+
+[step.sig-perms-relay]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = loop
+from = list:${SIGNAL_PERMISSIONS_RELAY}
+item = PERMKEY
+
+[step.sig-perms-relay.body.set]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.permissions.${PERMKEY}
+value = ${PERMVAL_RELAY}
+on-fail = exit
+
+[step.sig-perms-admin]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = loop
+from = list:${SIGNAL_PERMISSIONS_ADMIN}
+item = PERMKEY
+
+[step.sig-perms-admin.body.set]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.permissions.${PERMKEY}
+value = ${PERMVAL_ADMIN}
+on-fail = exit
+
+[step.sig-perms-user]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = loop
+from = list:${SIGNAL_PERMISSIONS_USER}
+item = PERMKEY
+
+[step.sig-perms-user.body.set]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = bridge.permissions.${PERMKEY}
+value = ${PERMVAL_USER}
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+[step.sig-log-norm]
+op = env
+set = LOG_TYPE=${SIGNAL_LOG_TYPE}
+set = LOG_PATH=${SIGNAL_LOG_PATH}
+set = LOG_FILE=${SIGNAL_LOG_FILE}
+
+[step.sig-logging-del]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = yaml_unset
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = logging
+on-fail = warn
+
+[step.sig-logging-stdout]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = logging.writers
+value = [{"type": "stdout", "format": "pretty-colored"}]
+on-fail = exit
+
+[step.sig-logging-level]
+[if:ENABLE_SIGNAL=true]
+[if:SETUP_MODE=auto]
+op = yaml
+file = ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE}
+path = logging.min_level
+value = ${SIGNAL_LOG_LEVEL}
+
+[if:ENABLE_SIGNAL=true]
+[if:file:${SIGNAL_REGISTRATION_PATH}/${SIGNAL_REGISTRATION_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.sig-register]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-signal -g -c ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE} -r ${SIGNAL_REGISTRATION_PATH}/${SIGNAL_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_SIGNAL=true]
+[if:SIGNAL_REGENERATE_REGISTRATION=true]
+[if:SETUP_MODE=auto]
+[step.sig-register-refresh]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-signal -g -c ${SIGNAL_CONFIG_PATH}/${SIGNAL_CONFIG_FILE} -r ${SIGNAL_REGISTRATION_PATH}/${SIGNAL_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+# ---------------- facebook (meta / mautrix-meta) ----------------
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-dirs]
+op = create_folder
+path = ${FACEBOOK_CONFIG_PATH},${FACEBOOK_LOG_PATH},${FACEBOOK_REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.fb-require-db-host]
+op = require
+var = FACEBOOK_DB_HOST
+message = FACEBOOK_DB_HOST is required for postgres
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.fb-require-db-name]
+op = require
+var = FACEBOOK_DB_NAME
+message = FACEBOOK_DB_NAME is required for postgres
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.fb-require-db-user]
+op = require
+var = FACEBOOK_DB_USER
+message = FACEBOOK_DB_USER is required for postgres
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.fb-require-db-pass]
+op = require
+var = FACEBOOK_DB_PASS
+message = FACEBOOK_DB_PASS is required for postgres
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.fb-db-wait]
+op = wait
+type = pgsql
+host = ${FACEBOOK_DB_HOST}
+port = ${FACEBOOK_DB_PORT:-5432}
+timeout = 120s
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.fb-db-env]
+op = env
+set = FACEBOOK_DB_TYPE=postgres
+set = FACEBOOK_DB_STRING=${FACEBOOK_DB_STRING:-postgres://${FACEBOOK_DB_USER}:${FACEBOOK_DB_PASS}@${FACEBOOK_DB_HOST}:${FACEBOOK_DB_PORT:-5432}/${FACEBOOK_DB_NAME}?sslmode=${FACEBOOK_DB_SSL_MODE,,}}
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.fb-db-sqlite]
+op = env
+set = FACEBOOK_DB_TYPE=sqlite-fk-wal
+set = FACEBOOK_DB_STRING=${FACEBOOK_DB_STRING:-sqlite:${FACEBOOK_DB_SQLITE_PATH%/}/${FACEBOOK_DB_SQLITE_FILE}?_txlock=immediate}
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.fb-sqlite-dir]
+op = create_folder
+path = ${FACEBOOK_DB_SQLITE_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:file:${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.fb-seed-config]
+op = exec
+command = cp -R /container/data/matrix-bridges/facebook/config.yaml.example ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-homeserver-address]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = homeserver.address
+value = ${FACEBOOK_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-homeserver-domain]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = homeserver.domain
+value = ${FACEBOOK_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-homeserver-software]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = homeserver.software
+value = ${FACEBOOK_HOMESERVER_SOFTWARE}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-homeserver-status]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = homeserver.status_endpoint
+value = ${FACEBOOK_HOMESERVER_STATUS_ENDPOINT}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-homeserver-async]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = homeserver.async_media
+value = ${FACEBOOK_HOMESERVER_ENABLE_ASYNC_UPLOADS}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-address]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.address
+value = ${FACEBOOK_APPSERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-hostname]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.hostname
+value = ${FACEBOOK_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-port]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.port
+value = ${FACEBOOK_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-db-type]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.database.type
+value = ${FACEBOOK_DB_TYPE}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-db-uri]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.database.uri
+value = ${FACEBOOK_DB_STRING}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-db-max-open]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.database.max_open_conns
+value = ${FACEBOOK_DB_MAX_OPEN_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-db-max-idle]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.database.max_idle_conns
+value = ${FACEBOOK_DB_MAX_IDLE_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-appservice-id]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.id
+value = ${FACEBOOK_APPSERVICE_ID}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-bot-username]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.bot.username
+value = ${FACEBOOK_BOT_USERNAME}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-bot-displayname]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.bot.displayname
+value = ${FACEBOOK_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-bot-avatar]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.bot.avatar
+value = ${FACEBOOK_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-ephemeral]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.ephemeral_events
+value = ${FACEBOOK_ENABLE_EPHEMERAL_EVENTS}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-async-tx]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.async_transactions
+value = ${FACEBOOK_ENABLE_ASYNC_TRANSACTIONS}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_AS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.fb-token-as-explicit]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.as_token
+value = ${FACEBOOK_AS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_HS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.fb-token-hs-explicit]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = appservice.hs_token
+value = ${FACEBOOK_HS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:SETUP_MODE=auto]
+[step.fb-meta-mode]
+op = yaml
+file = ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE}
+path = meta.mode
+value = facebook
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:file:${FACEBOOK_REGISTRATION_PATH}/${FACEBOOK_REGISTRATION_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.fb-register]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-meta -g -c ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE} -r ${FACEBOOK_REGISTRATION_PATH}/${FACEBOOK_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_FACEBOOK=true]
+[if:FACEBOOK_REGENERATE_REGISTRATION=true]
+[if:SETUP_MODE=auto]
+[step.fb-register-refresh]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-meta -g -c ${FACEBOOK_CONFIG_PATH}/${FACEBOOK_CONFIG_FILE} -r ${FACEBOOK_REGISTRATION_PATH}/${FACEBOOK_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+# ---------------- instagram (meta / mautrix-instagram) ----------------
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-dirs]
+op = create_folder
+path = ${INSTAGRAM_CONFIG_PATH},${INSTAGRAM_LOG_PATH},${INSTAGRAM_REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.ig-require-db-host]
+op = require
+var = INSTAGRAM_DB_HOST
+message = INSTAGRAM_DB_HOST is required for postgres
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.ig-require-db-name]
+op = require
+var = INSTAGRAM_DB_NAME
+message = INSTAGRAM_DB_NAME is required for postgres
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.ig-require-db-user]
+op = require
+var = INSTAGRAM_DB_USER
+message = INSTAGRAM_DB_USER is required for postgres
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.ig-require-db-pass]
+op = require
+var = INSTAGRAM_DB_PASS
+message = INSTAGRAM_DB_PASS is required for postgres
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.ig-db-wait]
+op = wait
+type = pgsql
+host = ${INSTAGRAM_DB_HOST}
+port = ${INSTAGRAM_DB_PORT:-5432}
+timeout = 120s
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.ig-db-env]
+op = env
+set = INSTAGRAM_DB_TYPE=postgres
+set = INSTAGRAM_DB_STRING=${INSTAGRAM_DB_STRING:-postgres://${INSTAGRAM_DB_USER}:${INSTAGRAM_DB_PASS}@${INSTAGRAM_DB_HOST}:${INSTAGRAM_DB_PORT:-5432}/${INSTAGRAM_DB_NAME}?sslmode=${INSTAGRAM_DB_SSL_MODE,,}}
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.ig-db-sqlite]
+op = env
+set = INSTAGRAM_DB_TYPE=sqlite-fk-wal
+set = INSTAGRAM_DB_STRING=${INSTAGRAM_DB_STRING:-sqlite:${INSTAGRAM_DB_SQLITE_PATH%/}/${INSTAGRAM_DB_SQLITE_FILE}?_txlock=immediate}
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.ig-sqlite-dir]
+op = create_folder
+path = ${INSTAGRAM_DB_SQLITE_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:file:${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.ig-seed-config]
+op = exec
+command = cp -R /container/data/matrix-bridges/instagram/config.yaml.example ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-homeserver-address]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = homeserver.address
+value = ${INSTAGRAM_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-homeserver-domain]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = homeserver.domain
+value = ${INSTAGRAM_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-homeserver-software]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = homeserver.software
+value = ${INSTAGRAM_HOMESERVER_SOFTWARE}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-homeserver-status]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = homeserver.status_endpoint
+value = ${INSTAGRAM_HOMESERVER_STATUS_ENDPOINT}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-homeserver-async]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = homeserver.async_media
+value = ${INSTAGRAM_HOMESERVER_ENABLE_ASYNC_UPLOADS}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-address]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.address
+value = ${INSTAGRAM_APPSERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-hostname]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.hostname
+value = ${INSTAGRAM_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-port]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.port
+value = ${INSTAGRAM_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-db-type]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.database.type
+value = ${INSTAGRAM_DB_TYPE}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-db-uri]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.database.uri
+value = ${INSTAGRAM_DB_STRING}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-db-max-open]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.database.max_open_conns
+value = ${INSTAGRAM_DB_MAX_OPEN_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-db-max-idle]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.database.max_idle_conns
+value = ${INSTAGRAM_DB_MAX_IDLE_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-appservice-id]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.id
+value = ${INSTAGRAM_APPSERVICE_ID}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-bot-username]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.bot.username
+value = ${INSTAGRAM_BOT_USERNAME}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-bot-displayname]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.bot.displayname
+value = ${INSTAGRAM_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-bot-avatar]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.bot.avatar
+value = ${INSTAGRAM_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-ephemeral]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.ephemeral_events
+value = ${INSTAGRAM_ENABLE_EPHEMERAL_EVENTS}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-async-tx]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.async_transactions
+value = ${INSTAGRAM_ENABLE_ASYNC_TRANSACTIONS}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_AS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.ig-token-as-explicit]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.as_token
+value = ${INSTAGRAM_AS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_HS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.ig-token-hs-explicit]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = appservice.hs_token
+value = ${INSTAGRAM_HS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-meta-mode]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = meta.mode
+value = instagram
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:SETUP_MODE=auto]
+[step.ig-meta-e2ee]
+op = yaml
+file = ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE}
+path = meta.ig_e2ee
+value = false
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:file:${INSTAGRAM_REGISTRATION_PATH}/${INSTAGRAM_REGISTRATION_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.ig-register]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-instagram -g -c ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE} -r ${INSTAGRAM_REGISTRATION_PATH}/${INSTAGRAM_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_INSTAGRAM=true]
+[if:INSTAGRAM_REGENERATE_REGISTRATION=true]
+[if:SETUP_MODE=auto]
+[step.ig-register-refresh]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-instagram -g -c ${INSTAGRAM_CONFIG_PATH}/${INSTAGRAM_CONFIG_FILE} -r ${INSTAGRAM_REGISTRATION_PATH}/${INSTAGRAM_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+# ---------------- discord (mautrix-discord) ----------------
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-dirs]
+op = create_folder
+path = ${DISCORD_CONFIG_PATH},${DISCORD_LOG_PATH},${DISCORD_REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.dc-require-db-host]
+op = require
+var = DISCORD_DB_HOST
+message = DISCORD_DB_HOST is required for postgres
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.dc-require-db-name]
+op = require
+var = DISCORD_DB_NAME
+message = DISCORD_DB_NAME is required for postgres
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.dc-require-db-user]
+op = require
+var = DISCORD_DB_USER
+message = DISCORD_DB_USER is required for postgres
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.dc-require-db-pass]
+op = require
+var = DISCORD_DB_PASS
+message = DISCORD_DB_PASS is required for postgres
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.dc-db-wait]
+op = wait
+type = pgsql
+host = ${DISCORD_DB_HOST}
+port = ${DISCORD_DB_PORT:-5432}
+timeout = 120s
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.dc-db-env]
+op = env
+set = DISCORD_DB_TYPE=postgres
+set = DISCORD_DB_STRING=${DISCORD_DB_STRING:-postgres://${DISCORD_DB_USER}:${DISCORD_DB_PASS}@${DISCORD_DB_HOST}:${DISCORD_DB_PORT:-5432}/${DISCORD_DB_NAME}?sslmode=${DISCORD_DB_SSL_MODE:-disable}}
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.dc-db-sqlite]
+op = env
+set = DISCORD_DB_TYPE=sqlite-fk-wal
+set = DISCORD_DB_STRING=${DISCORD_DB_STRING:-file://${DISCORD_DB_SQLITE_PATH%/}/${DISCORD_DB_SQLITE_FILE}?_txlock=immediate}
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.dc-sqlite-dir]
+op = create_folder
+path = ${DISCORD_DB_SQLITE_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:file:${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.dc-seed-config]
+op = exec
+command = cp -R /container/data/matrix-bridges/discord/config.yaml.example ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-homeserver-address]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = homeserver.address
+value = ${DISCORD_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-homeserver-domain]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = homeserver.domain
+value = ${DISCORD_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-homeserver-software]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = homeserver.software
+value = ${DISCORD_HOMESERVER_SOFTWARE}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-homeserver-status]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = homeserver.status_endpoint
+value = ${DISCORD_HOMESERVER_STATUS_ENDPOINT}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-homeserver-async]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = homeserver.async_media
+value = ${DISCORD_HOMESERVER_ENABLE_ASYNC_UPLOADS}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-address]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.address
+value = ${DISCORD_APPSERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-hostname]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.hostname
+value = ${DISCORD_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-port]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.port
+value = ${DISCORD_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-db-type]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.database.type
+value = ${DISCORD_DB_TYPE}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-db-uri]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.database.uri
+value = ${DISCORD_DB_STRING}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-db-max-open]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.database.max_open_conns
+value = ${DISCORD_DB_MAX_OPEN_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-db-max-idle]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.database.max_idle_conns
+value = ${DISCORD_DB_MAX_IDLE_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-appservice-id]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.id
+value = ${DISCORD_APPSERVICE_ID}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-bot-username]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.bot.username
+value = ${DISCORD_BOT_USERNAME}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-bot-displayname]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.bot.displayname
+value = ${DISCORD_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-bot-avatar]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.bot.avatar
+value = ${DISCORD_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-ephemeral]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.ephemeral_events
+value = ${DISCORD_ENABLE_EPHEMERAL_EVENTS}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:SETUP_MODE=auto]
+[step.dc-async-tx]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.async_transactions
+value = ${DISCORD_ENABLE_ASYNC_TRANSACTIONS}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_AS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.dc-token-as-explicit]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.as_token
+value = ${DISCORD_AS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_HS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.dc-token-hs-explicit]
+op = yaml
+file = ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE}
+path = appservice.hs_token
+value = ${DISCORD_HS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:file:${DISCORD_REGISTRATION_PATH}/${DISCORD_REGISTRATION_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.dc-register]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-discord -g -c ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE} -r ${DISCORD_REGISTRATION_PATH}/${DISCORD_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_DISCORD=true]
+[if:DISCORD_REGENERATE_REGISTRATION=true]
+[if:SETUP_MODE=auto]
+[step.dc-register-refresh]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-discord -g -c ${DISCORD_CONFIG_PATH}/${DISCORD_CONFIG_FILE} -r ${DISCORD_REGISTRATION_PATH}/${DISCORD_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+# ---------------- slack (mautrix-slack) ----------------
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-dirs]
+op = create_folder
+path = ${SLACK_CONFIG_PATH},${SLACK_LOG_PATH},${SLACK_REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sl-require-db-host]
+op = require
+var = SLACK_DB_HOST
+message = SLACK_DB_HOST is required for postgres
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sl-require-db-name]
+op = require
+var = SLACK_DB_NAME
+message = SLACK_DB_NAME is required for postgres
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sl-require-db-user]
+op = require
+var = SLACK_DB_USER
+message = SLACK_DB_USER is required for postgres
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sl-require-db-pass]
+op = require
+var = SLACK_DB_PASS
+message = SLACK_DB_PASS is required for postgres
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sl-db-wait]
+op = wait
+type = pgsql
+host = ${SLACK_DB_HOST}
+port = ${SLACK_DB_PORT:-5432}
+timeout = 120s
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.sl-db-env]
+op = env
+set = SLACK_DB_TYPE=postgres
+set = SLACK_DB_STRING=${SLACK_DB_STRING:-postgres://${SLACK_DB_USER}:${SLACK_DB_PASS}@${SLACK_DB_HOST}:${SLACK_DB_PORT:-5432}/${SLACK_DB_NAME}?sslmode=${SLACK_DB_SSL_MODE:-disable}}
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.sl-db-sqlite]
+op = env
+set = SLACK_DB_TYPE=sqlite-fk-wal
+set = SLACK_DB_STRING=${SLACK_DB_STRING:-file://${SLACK_DB_SQLITE_PATH%/}/${SLACK_DB_SQLITE_FILE}?_txlock=immediate}
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.sl-sqlite-dir]
+op = create_folder
+path = ${SLACK_DB_SQLITE_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:file:${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.sl-seed-config]
+op = exec
+command = cp -R /container/data/matrix-bridges/slack/config.yaml.example ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-homeserver-address]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = homeserver.address
+value = ${SLACK_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-homeserver-domain]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = homeserver.domain
+value = ${SLACK_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-homeserver-software]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = homeserver.software
+value = ${SLACK_HOMESERVER_SOFTWARE}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-homeserver-status]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = homeserver.status_endpoint
+value = ${SLACK_HOMESERVER_STATUS_ENDPOINT}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-homeserver-async]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = homeserver.async_media
+value = ${SLACK_HOMESERVER_ENABLE_ASYNC_UPLOADS}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-address]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.address
+value = ${SLACK_APPSERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-hostname]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.hostname
+value = ${SLACK_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-port]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.port
+value = ${SLACK_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-db-type]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.database.type
+value = ${SLACK_DB_TYPE}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-db-uri]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.database.uri
+value = ${SLACK_DB_STRING}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-db-max-open]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.database.max_open_conns
+value = ${SLACK_DB_MAX_OPEN_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-db-max-idle]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.database.max_idle_conns
+value = ${SLACK_DB_MAX_IDLE_CONNECTIONS}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-appservice-id]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.id
+value = ${SLACK_APPSERVICE_ID}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-bot-username]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.bot.username
+value = ${SLACK_BOT_USERNAME}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-bot-displayname]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.bot.displayname
+value = ${SLACK_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-bot-avatar]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.bot.avatar
+value = ${SLACK_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-ephemeral]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.ephemeral_events
+value = ${SLACK_ENABLE_EPHEMERAL_EVENTS}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SETUP_MODE=auto]
+[step.sl-async-tx]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.async_transactions
+value = ${SLACK_ENABLE_ASYNC_TRANSACTIONS}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_AS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.sl-token-as-explicit]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.as_token
+value = ${SLACK_AS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_HS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.sl-token-hs-explicit]
+op = yaml
+file = ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE}
+path = appservice.hs_token
+value = ${SLACK_HS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:file:${SLACK_REGISTRATION_PATH}/${SLACK_REGISTRATION_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.sl-register]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-slack -g -c ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE} -r ${SLACK_REGISTRATION_PATH}/${SLACK_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_SLACK=true]
+[if:SLACK_REGENERATE_REGISTRATION=true]
+[if:SETUP_MODE=auto]
+[step.sl-register-refresh]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-slack -g -c ${SLACK_CONFIG_PATH}/${SLACK_CONFIG_FILE} -r ${SLACK_REGISTRATION_PATH}/${SLACK_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+# ---------------- telegram (Go bridgev2 / mautrix-telegram) ----------------
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-dirs]
+op = create_folder
+path = ${TELEGRAM_CONFIG_PATH},${TELEGRAM_LOG_PATH},${TELEGRAM_REGISTRATION_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.tg-require-db-host]
+op = require
+var = TELEGRAM_DB_HOST
+message = TELEGRAM_DB_HOST is required for postgres
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.tg-require-db-name]
+op = require
+var = TELEGRAM_DB_NAME
+message = TELEGRAM_DB_NAME is required for postgres
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.tg-require-db-user]
+op = require
+var = TELEGRAM_DB_USER
+message = TELEGRAM_DB_USER is required for postgres
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.tg-require-db-pass]
+op = require
+var = TELEGRAM_DB_PASS
+message = TELEGRAM_DB_PASS is required for postgres
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.tg-db-wait]
+op = wait
+type = pgsql
+host = ${TELEGRAM_DB_HOST}
+port = ${TELEGRAM_DB_PORT:-5432}
+timeout = 120s
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=postgres*]
+[if:SETUP_MODE=auto]
+[step.tg-db-env]
+op = env
+set = TELEGRAM_DB_TYPE=postgres
+set = TELEGRAM_DB_STRING=${TELEGRAM_DB_STRING:-postgres://${TELEGRAM_DB_USER}:${TELEGRAM_DB_PASS}@${TELEGRAM_DB_HOST}:${TELEGRAM_DB_PORT:-5432}/${TELEGRAM_DB_NAME}?sslmode=${TELEGRAM_DB_SSL_MODE:-disable}}
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.tg-db-sqlite]
+op = env
+set = TELEGRAM_DB_TYPE=sqlite-fk-wal
+set = TELEGRAM_DB_STRING=${TELEGRAM_DB_STRING:-sqlite:${TELEGRAM_DB_SQLITE_PATH%/}/${TELEGRAM_DB_SQLITE_FILE}?_txlock=immediate}
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_DB_TYPE=sqlite*]
+[if:SETUP_MODE=auto]
+[step.tg-sqlite-dir]
+op = create_folder
+path = ${TELEGRAM_DB_SQLITE_PATH}
+owner = matrix:matrix
+mode = 755
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:file:${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.tg-seed-config]
+op = exec
+command = cp -R /container/data/matrix-bridges/telegram/config.yaml.example ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-homeserver-address]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = homeserver.address
+value = ${TELEGRAM_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-homeserver-domain]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = homeserver.domain
+value = ${TELEGRAM_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-homeserver-software]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = homeserver.software
+value = ${TELEGRAM_HOMESERVER_SOFTWARE}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-homeserver-status]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = homeserver.status_endpoint
+value = ${TELEGRAM_HOMESERVER_STATUS_ENDPOINT}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-homeserver-async]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = homeserver.async_media
+value = ${TELEGRAM_HOMESERVER_ENABLE_ASYNC_UPLOADS}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-appservice-address]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.address
+value = ${TELEGRAM_APPSERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-appservice-hostname]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.hostname
+value = ${TELEGRAM_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-appservice-port]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.port
+value = ${TELEGRAM_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-appservice-db-type]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.database.type
+value = ${TELEGRAM_DB_TYPE}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-appservice-db-uri]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.database.uri
+value = ${TELEGRAM_DB_STRING}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-appservice-id]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.id
+value = ${TELEGRAM_APPSERVICE_ID}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-bot-username]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.bot.username
+value = ${TELEGRAM_BOT_USERNAME}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-bot-displayname]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.bot.displayname
+value = ${TELEGRAM_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:SETUP_MODE=auto]
+[step.tg-bot-avatar]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.bot.avatar
+value = ${TELEGRAM_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_AS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.tg-token-as-explicit]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.as_token
+value = ${TELEGRAM_AS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_HS_TOKEN!=]
+[if:SETUP_MODE=auto]
+[step.tg-token-hs-explicit]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = appservice.hs_token
+value = ${TELEGRAM_HS_TOKEN}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_API_ID!=]
+[if:SETUP_MODE=auto]
+[step.tg-network-api-id]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = network.api_id
+value = ${TELEGRAM_API_ID}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_API_HASH!=]
+[if:SETUP_MODE=auto]
+[step.tg-network-api-hash]
+op = yaml
+file = ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE}
+path = network.api_hash
+value = ${TELEGRAM_API_HASH}
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:file:${TELEGRAM_REGISTRATION_PATH}/${TELEGRAM_REGISTRATION_FILE}=missing]
+[if:SETUP_MODE=auto]
+[step.tg-register]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-telegram -g -c ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE} -r ${TELEGRAM_REGISTRATION_PATH}/${TELEGRAM_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+[if:ENABLE_TELEGRAM=true]
+[if:TELEGRAM_REGENERATE_REGISTRATION=true]
+[if:SETUP_MODE=auto]
+[step.tg-register-refresh]
+op = exec
+quiet = true
+command = /usr/local/bin/mautrix-telegram -g -c ${TELEGRAM_CONFIG_PATH}/${TELEGRAM_CONFIG_FILE} -r ${TELEGRAM_REGISTRATION_PATH}/${TELEGRAM_REGISTRATION_FILE}
+run-as = matrix:matrix
+on-fail = exit
+
+# ---------------- hookshot (node / matrix-hookshot) ----------------
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-base-domain]
+op = yaml
+file = /data/config.yml
+path = bridge.domain
+value = ${HOOKSHOT_HOMESERVER_DOMAIN}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-base-url]
+op = yaml
+file = /data/config.yml
+path = bridge.url
+value = ${HOOKSHOT_HOMESERVER_ADDRESS}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-base-mediaurl]
+op = yaml
+file = /data/config.yml
+path = bridge.mediaUrl
+value = ${HOOKSHOT_HOMESERVER_MEDIA_URL}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-base-port]
+op = yaml
+file = /data/config.yml
+path = bridge.port
+value = ${HOOKSHOT_LISTEN_PORT}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-base-bind]
+op = yaml
+file = /data/config.yml
+path = bridge.bindAddress
+value = ${HOOKSHOT_LISTEN_IP}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-base-passfile]
+op = yaml
+file = /data/config.yml
+path = passFile
+value = ${HOOKSHOT_PASS_FILE}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-bot-name]
+op = yaml
+file = /data/config.yml
+path = bot.displayname
+value = ${HOOKSHOT_BOT_DISPLAYNAME}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-bot-avatar]
+op = yaml
+file = /data/config.yml
+path = bot.avatar
+value = ${HOOKSHOT_BOT_AVATAR}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-metrics]
+op = yaml
+file = /data/config.yml
+path = metrics.enabled
+value = ${HOOKSHOT_ENABLE_METRICS}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-log-level]
+op = yaml
+file = /data/config.yml
+path = logging.level
+value = ${HOOKSHOT_LOG_LEVEL}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-log-color]
+op = yaml
+file = /data/config.yml
+path = logging.colorize
+value = ${HOOKSHOT_LOG_CONSOLE_COLORIZE}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-log-json]
+op = yaml
+file = /data/config.yml
+path = logging.json
+value = ${HOOKSHOT_LOG_FORMAT}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:SETUP_MODE=auto]
+[step.hs-log-time]
+op = yaml
+file = /data/config.yml
+path = logging.timestampFormat
+value = ${HOOKSHOT_LOG_TIMESTAMP_FORMAT}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_PROVISIONING=true]
+[if:SETUP_MODE=auto]
+[step.hs-provisioning-secret]
+op = yaml
+file = /data/config.yml
+path = provisioning.secret
+value = ${HOOKSHOT_PROVISIONING_SECRET}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_PROVISIONING!=true]
+[if:SETUP_MODE=auto]
+[step.hs-provisioning-del]
+op = yaml_unset
+file = /data/config.yml
+path = provisioning
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_QUEUE=true]
+[if:SETUP_MODE=auto]
+[step.hs-queue-require]
+op = require
+var = HOOKSHOT_REDIS_HOST
+message = Redis host for Hookshot queue is required when HOOKSHOT_ENABLE_QUEUE=true
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_QUEUE=true]
+[if:SETUP_MODE=auto]
+[step.hs-queue-monolithic]
+op = yaml
+file = /data/config.yml
+path = queue.monolithic
+value = ${HOOKSHOT_QUEUE_MONOLITHIC}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_QUEUE=true]
+[if:SETUP_MODE=auto]
+[step.hs-queue-host]
+op = yaml
+file = /data/config.yml
+path = queue.host
+value = ${HOOKSHOT_REDIS_HOST}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_QUEUE=true]
+[if:SETUP_MODE=auto]
+[step.hs-queue-port]
+op = yaml
+file = /data/config.yml
+path = queue.port
+value = ${HOOKSHOT_REDIS_PORT}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_QUEUE!=true]
+[if:SETUP_MODE=auto]
+[step.hs-queue-del]
+op = yaml_unset
+file = /data/config.yml
+path = queue
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_WIDGETS=true]
+[if:SETUP_MODE=auto]
+[step.hs-widgets-publicurl]
+op = yaml
+file = /data/config.yml
+path = widgets.publicUrl
+value = ${HOOKSHOT_WIDGETS_PUBLIC_URL}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_WIDGETS=true]
+[if:SETUP_MODE=auto]
+[step.hs-widgets-addadmin]
+op = yaml
+file = /data/config.yml
+path = widgets.addToAdminRooms
+value = ${HOOKSHOT_WIDGETS_ADD_TO_ADMIN_ROOMS}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_WIDGETS=true]
+[if:SETUP_MODE=auto]
+[step.hs-widgets-title]
+op = yaml
+file = /data/config.yml
+path = widgets.branding.widgetTitle
+value = ${HOOKSHOT_WIDGETS_BRANDING_TITLE}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:HOOKSHOT_ENABLE_WIDGETS!=true]
+[if:SETUP_MODE=auto]
+[step.hs-widgets-del]
+op = yaml_unset
+file = /data/config.yml
+path = widgets
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_FEEDS=true]
+[if:SETUP_MODE=auto]
+[step.hs-feeds-enabled]
+op = yaml
+file = /data/config.yml
+path = feeds.enabled
+value = ${HOOKSHOT_ENABLE_FEEDS}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_FEEDS=true]
+[if:SETUP_MODE=auto]
+[step.hs-feeds-interval]
+op = yaml
+file = /data/config.yml
+path = feeds.pollIntervalSeconds
+value = ${FEEDS_POLL_INTERVAL}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_FEEDS=true]
+[if:SETUP_MODE=auto]
+[step.hs-feeds-timeout]
+op = yaml
+file = /data/config.yml
+path = feeds.pollTimeoutSeconds
+value = ${FEEDS_POLL_TIMEOUT}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_FEEDS!=true]
+[if:SETUP_MODE=auto]
+[step.hs-feeds-del]
+op = yaml_unset
+file = /data/config.yml
+path = feeds
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITHUB=true]
+[if:SETUP_MODE=auto]
+[step.hs-github-id]
+op = yaml
+file = /data/config.yml
+path = github.auth.id
+value = ${GITHUB_AUTH_ID}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITHUB=true]
+[if:SETUP_MODE=auto]
+[step.hs-github-keyfile]
+op = yaml
+file = /data/config.yml
+path = github.auth.privateKeyFile
+value = ${GITHUB_AUTH_PRIVATE_KEY_FILE}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITHUB=true]
+[if:SETUP_MODE=auto]
+[step.hs-github-webhook-secret]
+op = yaml
+file = /data/config.yml
+path = github.webhook.secret
+value = ${GITHUB_WEBHOOK_SECRET}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITHUB=true]
+[if:SETUP_MODE=auto]
+[step.hs-github-oauth-id]
+op = yaml
+file = /data/config.yml
+path = github.oauth.client_id
+value = ${GITHUB_OAUTH_CLIENT_ID}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITHUB=true]
+[if:SETUP_MODE=auto]
+[step.hs-github-oauth-secret]
+op = yaml
+file = /data/config.yml
+path = github.oauth.client_secret
+value = ${GITHUB_OAUTH_CLIENT_SECRET}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITHUB=true]
+[if:SETUP_MODE=auto]
+[step.hs-github-oauth-redirect]
+op = yaml
+file = /data/config.yml
+path = github.oauth.redirect_uri
+value = ${GITHUB_OAUTH_REDIRECT_URI}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITHUB!=true]
+[if:SETUP_MODE=auto]
+[step.hs-github-del]
+op = yaml_unset
+file = /data/config.yml
+path = github
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_JIRA=true]
+[if:SETUP_MODE=auto]
+[step.hs-jira-secret]
+op = yaml
+file = /data/config.yml
+path = jira.webhook.secret
+value = ${JIRA_WEBHOOK_SECRET}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_JIRA=true]
+[if:SETUP_MODE=auto]
+[step.hs-jira-oauth-id]
+op = yaml
+file = /data/config.yml
+path = jira.oauth.client_id
+value = ${JIRA_OAUTH_CLIENT_ID}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_JIRA=true]
+[if:SETUP_MODE=auto]
+[step.hs-jira-oauth-secret]
+op = yaml
+file = /data/config.yml
+path = jira.oauth.client_secret
+value = ${JIRA_OAUTH_CLIENT_SECRET}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_JIRA=true]
+[if:SETUP_MODE=auto]
+[step.hs-jira-oauth-redirect]
+op = yaml
+file = /data/config.yml
+path = jira.oauth.redirect_uri
+value = ${JIRA_OAUTH_REDIRECT_URI}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_JIRA!=true]
+[if:SETUP_MODE=auto]
+[step.hs-jira-del]
+op = yaml_unset
+file = /data/config.yml
+path = jira
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_WEBHOOKS=true]
+[if:SETUP_MODE=auto]
+[step.hs-generic-enabled]
+op = yaml
+file = /data/config.yml
+path = generic.enabled
+value = ${WEBHOOK_ENABLE_HTTP_GET:-false}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_WEBHOOKS=true]
+[if:SETUP_MODE=auto]
+[step.hs-generic-httpget]
+op = yaml
+file = /data/config.yml
+path = generic.enableHttpGet
+value = ${WEBHOOK_ENABLE_HTTP_GET}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_WEBHOOKS=true]
+[if:SETUP_MODE=auto]
+[step.hs-generic-urlprefix]
+op = yaml
+file = /data/config.yml
+path = generic.urlPrefix
+value = ${WEBHOOK_URL_PREFIX}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_WEBHOOKS=true]
+[if:SETUP_MODE=auto]
+[step.hs-generic-useridprefix]
+op = yaml
+file = /data/config.yml
+path = generic.userIdPrefix
+value = ${WEBHOOK_USER_ID_PREFIX}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_WEBHOOKS=true]
+[if:SETUP_MODE=auto]
+[step.hs-generic-js]
+op = yaml
+file = /data/config.yml
+path = generic.allowJsTransformationFunctions
+value = ${WEBHOOK_ALLOW_JS_TRANSFORMATION}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_WEBHOOKS=true]
+[if:SETUP_MODE=auto]
+[step.hs-generic-wait]
+op = yaml
+file = /data/config.yml
+path = generic.waitForComplete
+value = ${WEBHOOK_WAIT_FOR_COMPLETE}
+on-fail = exit
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_WEBHOOKS!=true]
+[if:SETUP_MODE=auto]
+[step.hs-generic-del]
+op = yaml_unset
+file = /data/config.yml
+path = generic
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_FIGMA!=true]
+[if:SETUP_MODE=auto]
+[step.hs-figma-del]
+op = yaml_unset
+file = /data/config.yml
+path = figma
+on-fail = warn
+
+[if:ENABLE_HOOKSHOT=true]
+[if:ENABLE_GITLAB!=true]
+[if:SETUP_MODE=auto]
+[step.hs-gitlab-del]
+op = yaml_unset
+file = /data/config.yml
+path = gitlab
+on-fail = warn
+
+# ---------------- unbuilt bridges stay down ----------------
+
+[if:file:/usr/local/bin/mautrix-discord=missing]
+[step.stop-discord]
+op = service_stop
+name = bridge-discord
+
+[if:ENABLE_DISCORD!=true]
+[step.stop-discord-disabled]
+op = service_stop
+name = bridge-discord
+
+[if:file:/usr/local/bin/mautrix-meta=missing]
+[step.stop-facebook]
+op = service_stop
+name = bridge-facebook
+
+[if:ENABLE_FACEBOOK!=true]
+[step.stop-facebook-disabled]
+op = service_stop
+name = bridge-facebook
+
+[if:file:/opt/hookshot/bin/matrix-hookshot/App/BridgeApp.js=missing]
+[step.stop-hookshot]
+op = service_stop
+name = bridge-hookshot
+
+[if:ENABLE_HOOKSHOT!=true]
+[step.stop-hookshot-disabled]
+op = service_stop
+name = bridge-hookshot
+
+[if:file:/usr/local/bin/mautrix-instagram=missing]
+[step.stop-instagram]
+op = service_stop
+name = bridge-instagram
+
+[if:ENABLE_INSTAGRAM!=true]
+[step.stop-instagram-disabled]
+op = service_stop
+name = bridge-instagram
+
+[if:file:/usr/local/bin/mautrix-slack=missing]
+[step.stop-slack]
+op = service_stop
+name = bridge-slack
+
+[if:ENABLE_SLACK!=true]
+[step.stop-slack-disabled]
+op = service_stop
+name = bridge-slack
+
+[if:file:/usr/local/bin/mautrix-telegram=missing]
+[step.stop-telegram]
+op = service_stop
+name = bridge-telegram
+
+[if:ENABLE_TELEGRAM!=true]
+[step.stop-telegram-disabled]
+op = service_stop
+name = bridge-telegram
+
+[if:ENABLE_SIGNAL!=true]
+[step.stop-signal-disabled]
+op = service_stop
+name = bridge-signal
+
+[if:ENABLE_WHATSAPP!=true]
+[step.stop-whatsapp-disabled]
+op = service_stop
+name = bridge-whatsapp
+
+# ---------------- customizations ----------------
+
+[if:file:/container/data/custom=exists]
+[step.custom-files]
+op = custom_files
+src = /container/data/custom
+dest = /
+
+[if:file:/container/data/custom-scripts=exists]
+[step.custom-scripts]
+op = custom_scripts
+dir = /container/data/custom-scripts

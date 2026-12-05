@@ -1,0 +1,9 @@
+{{if LOG_TYPE=both}}
+[{"type": "stdout", "format": "pretty-colored"}, {"type": "file", "format": "json", "filename": "${LOG_PATH}/${LOG_FILE}", "max_size": 0, "local_time": true}]
+{{endif}}
+{{if LOG_TYPE=console}}
+[{"type": "stdout", "format": "pretty-colored"}]
+{{endif}}
+{{if LOG_TYPE=file}}
+[{"type": "file", "format": "json", "filename": "${LOG_PATH}/${LOG_FILE}", "max_size": 0, "local_time": true}]
+{{endif}}

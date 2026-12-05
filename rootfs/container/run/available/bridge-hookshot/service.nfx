@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[service]
+manifest_version = 1
+command = /usr/local/bin/node
+dir = /opt/hookshot
+args = bin/matrix-hookshot/App/BridgeApp.js /data/config.yml /data/registration.yml
+user = matrix
+name = hookshot
+
+[restart]
+restarts = 0
+forever = true
+fatal-exits =
+on-fatal-message = hookshot bridge stopped unexpectedly - check the config and container logs
+
+[log]
+type = ${LOG_TYPE}
+path = ${LOG_PATH%/}/hookshot.log
+prefix = [hookshot]
+owner = matrix:matrix
+rotate = true

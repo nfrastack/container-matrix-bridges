@@ -1,0 +1,46 @@
+diff --git a/pkg/msgconv/from-matrix.go b/pkg/msgconv/from-matrix.go
+index e1fc23a..0e760bc 100644
+--- a/pkg/msgconv/from-matrix.go
++++ b/pkg/msgconv/from-matrix.go
+@@ -108,6 +108,41 @@ func (mc *MessageConverter) ToSignal(
+ 			dm.BodyRanges = bodyRanges
+ 		}
+ 		dm.Attachments = []*signalpb.AttachmentPointer{att}
++	case event.MsgUnstableGallery, event.MessageType("m.gallery"):
++		items := content.UnstableGalleryItems
++		if len(items) == 0 {
++			items = content.GalleryItems
++		}
++		if len(items) == 0 {
++			return nil, fmt.Errorf("%w %s (no items)", bridgev2.ErrUnsupportedMessageType, content.MsgType)
++		}
++		galleryEvt := *evt
++		galleryEvt.Type = event.EventMessage
++		attachments := make([]*signalpb.AttachmentPointer, 0, len(items))
++		for _, item := range items {
++			if item == nil {
++				continue
++			}
++			itemContent := *item
++			if itemContent.MsgType == "" {
++				itemContent.MsgType = itemContent.UnstableGalleryItemType
++			}
++			switch itemContent.MsgType {
++			case event.MsgImage, event.MsgVideo, event.MsgAudio, event.MsgFile:
++			default:
++				return nil, fmt.Errorf("%w %s (item type %s)", bridgev2.ErrUnsupportedMessageType, content.MsgType, itemContent.MsgType)
++			}
++			att, err := mc.convertFileToSignal(ctx, &galleryEvt, &itemContent)
++			if err != nil {
++				return nil, fmt.Errorf("failed to convert gallery item: %w", err)
++			}
++			attachments = append(attachments, att)
++		}
++		dm.Attachments = attachments
++		if content.Body != "" {
++			dm.Body = proto.String(body)
++			dm.BodyRanges = bodyRanges
++		}
+ 	case event.MessageType(event.EventSticker.Type):
+ 		if content.FileName == "" {
+ 			content.FileName = "sticker" + exmime.ExtensionFromMimetype(content.Info.MimeType)

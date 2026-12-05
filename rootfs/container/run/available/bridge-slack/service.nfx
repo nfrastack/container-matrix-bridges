@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[service]
+manifest_version = 1
+command = /usr/local/bin/mautrix-slack
+args = -c ${SLACK_CONFIG_PATH%}/${SLACK_CONFIG_FILE}
+user = matrix
+name = slack
+version_from = buildlog:Mautrix Slack
+
+[restart]
+restarts = 0
+forever = true
+fatal-exits =
+on-fatal-message = slack bridge stopped unexpectedly - check the config and container logs
+
+[log]
+type = ${SLACK_LOG_TYPE}
+path = ${SLACK_LOG_PATH%/}/${SLACK_LOG_FILE}
+prefix = [slack]
+owner = matrix:matrix
+rotate = true
+prefix_file = ""
+timestamp_file = ""
