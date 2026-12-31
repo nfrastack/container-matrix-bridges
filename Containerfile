@@ -148,9 +148,9 @@ RUN echo "" && \
                     HOOKSHOT_RUN_DEPS \
                     && \
     nfx package build node nodepkg && \
-    nfx package build pnpm && \
     cd /usr/src && \
     nfx build repo clone "${HOOKSHOT_REPO_URL}" "${HOOKSHOT_VERSION}" /usr/src/hookshot && \
+    nfx package build pnpm --from /usr/src/hookshot && \
     cd /usr/src/hookshot && \
     pnpm install --frozen-lockfile && \
     CARGO_NET_GIT_FETCH_WITH_CLI=true pnpm run build && \
