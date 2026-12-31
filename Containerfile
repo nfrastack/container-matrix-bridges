@@ -150,7 +150,7 @@ RUN echo "" && \
     nfx package build node nodepkg && \
     cd /usr/src && \
     nfx build repo clone "${HOOKSHOT_REPO_URL}" "${HOOKSHOT_VERSION}" /usr/src/hookshot && \
-    nfx package build pnpm --from /usr/src/hookshot && \
+    nfx package build pnpm "$(node -e 'const p=require("/usr/src/hookshot/package.json");const f=(p.devEngines&&p.devEngines.packageManager)||p.packageManager||"";const s=typeof f==="string"?f:f.name+"@"+f.version;process.stdout.write(s.replace(/^pnpm@/,"").replace(/[+].*$/,"").replace(/^v/,""))')" && \
     cd /usr/src/hookshot && \
     pnpm install --frozen-lockfile && \
     CARGO_NET_GIT_FETCH_WITH_CLI=true pnpm run build && \
